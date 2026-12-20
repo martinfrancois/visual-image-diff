@@ -1,6 +1,6 @@
 # visual-image-diff
 
-Install dependencies with Python 3.10 or newer:
+Install dependencies with Python 3.11 or newer:
 
 ```bash
 python3 -m pip install -r requirements.txt

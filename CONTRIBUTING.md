@@ -22,7 +22,7 @@ A pull request that closes an issue its author doesn't hold, or one that another
 
 ## Run the checks
 
-With Python 3.10 or newer, run the commands CI runs:
+With Python 3.11 or newer, run the commands CI runs:
 
 ```bash
 python3 -m pip install -r requirements-test.txt
@@ -31,6 +31,6 @@ python3 -m pytest
 python3 app.py examples/reference examples/new output/diff
 ```
 
-The last command should write only `output/diff/diff_card.png`. CI runs the tests on Python 3.10 and 3.12; [`ci.yml`](.github/workflows/ci.yml) has the details.
+The last command should write only `output/diff/diff_card.png`. CI runs the tests on Python 3.11 and 3.12; [`ci.yml`](.github/workflows/ci.yml) has the details.
 
 **Coffee on me.** If you've had a pull request merged here and we meet in person, at a conference or anywhere else, tell me your GitHub handle and I'll buy you a coffee or a drink. It's one per person, however many pull requests you've made. It's a thank-you, not payment: the project doesn't pay for contributions or offer bounties.
