@@ -4,7 +4,7 @@ visual-image-diff compares two folders of images and writes a black-on-white dif
 
 ## Checks
 
-Run these before committing, with Python 3.10 or newer. CI runs the same steps on Python 3.12 and the tests on 3.10 as well (`.github/workflows/ci.yml`):
+Run these before committing, with Python 3.11 or newer. CI runs the same steps on Python 3.12 and the tests on 3.11 as well (`.github/workflows/ci.yml`):
 
 ```bash
 python3 -m pip install -r requirements-test.txt
