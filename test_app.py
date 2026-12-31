@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from app import compare_images, process_folders
+from app import compare_images, main, process_folders
 
 EXAMPLES = Path(__file__).parent / "examples"
 THRESHOLD = 30
@@ -186,3 +186,58 @@ def test_relaxed_mode_keeps_larger_patch(pair):
 
     diff = read_gray(pair.out)
     assert diff.tobytes().count(0) == 16
+
+
+@pytest.mark.parametrize(("threshold", "expected"), [("0", ["diff_changed.png"]), ("254", [])])
+def test_main_accepts_threshold_bounds(tmp_path, threshold, expected):
+    ref = tmp_path / "reference"
+    new = tmp_path / "new"
+    out = tmp_path / "out"
+    ref.mkdir()
+    new.mkdir()
+    write_image(ref / "changed.png", color=(0, 0, 0))
+    write_image(new / "changed.png", color=(254, 254, 254))
+    write_image(ref / "same.png")
+    write_image(new / "same.png")
+
+    main([str(ref), str(new), str(out), "--mode", "relaxed", "--threshold", threshold])
+
+    assert os.listdir(out) == expected
+
+
+@pytest.mark.parametrize("threshold", ["-1", "255", "300", "high"])
+def test_main_rejects_invalid_threshold(tmp_path, capsys, threshold):
+    out = tmp_path / "out"
+
+    with pytest.raises(SystemExit) as error:
+        main([str(EXAMPLES / "reference"), str(EXAMPLES / "new"), str(out), "--threshold", threshold])
+
+    assert error.value.code == 2
+    assert "argument --threshold" in capsys.readouterr().err
+    assert not out.exists()
+
+
+@pytest.mark.parametrize("argument", ["folder1", "folder2"])
+@pytest.mark.parametrize("kind", ["missing", "file"])
+def test_main_rejects_invalid_folder(tmp_path, capsys, argument, kind):
+    invalid = tmp_path / "invalid"
+    if kind == "file":
+        invalid.write_text("not a folder")
+    out = tmp_path / "out"
+    folders = {"folder1": str(EXAMPLES / "reference"), "folder2": str(EXAMPLES / "new")}
+    folders[argument] = str(invalid)
+
+    with pytest.raises(SystemExit) as error:
+        main([folders["folder1"], folders["folder2"], str(out)])
+
+    assert error.value.code == 2
+    assert f"argument {argument}" in capsys.readouterr().err
+    assert not out.exists()
+
+
+def test_main_runs_examples_with_defaults(tmp_path):
+    out = tmp_path / "diff"
+
+    main([str(EXAMPLES / "reference"), str(EXAMPLES / "new"), str(out)])
+
+    assert os.listdir(out) == ["diff_card.png"]
