@@ -41,9 +41,12 @@ def compare_images(image_path1, image_path2, diff_path, threshold_value=30, mode
     else:
         # Relaxed mode: ignore differences below the given threshold and apply morphological opening to reduce noise
         gray = cv2.cvtColor(diff, cv2.COLOR_BGR2GRAY)
-        _, diff_mask = cv2.threshold(gray, threshold_value, 255, cv2.THRESH_BINARY_INV)
+        # Open the mask while differences are white: MORPH_OPEN removes small
+        # white regions, so opening the inverted mask would keep the noise.
+        _, diff_mask = cv2.threshold(gray, threshold_value, 255, cv2.THRESH_BINARY)
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
         diff_mask = cv2.morphologyEx(diff_mask, cv2.MORPH_OPEN, kernel, iterations=1)
+        diff_mask = cv2.bitwise_not(diff_mask)
 
     # Check if the diff image contains any differences (i.e., not completely white)
     total_pixels = diff_mask.shape[0] * diff_mask.shape[1]
