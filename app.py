@@ -2,7 +2,29 @@ import cv2
 import os
 import argparse
 
-def compare_images(image_path1, image_path2, diff_path, threshold_value=30, mode="strict"):
+DEFAULT_THRESHOLD = 30
+DEFAULT_MODE = "strict"
+
+
+def threshold_type(value):
+    """Convert a --threshold value to an integer from 0 to 254."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{value!r} is not an integer")
+    if not 0 <= number <= 254:
+        raise argparse.ArgumentTypeError(f"{number} is not between 0 and 254")
+    return number
+
+
+def folder_type(value):
+    """Return the path if it is an existing folder."""
+    if not os.path.isdir(value):
+        raise argparse.ArgumentTypeError(f"{value!r} is not an existing folder")
+    return value
+
+
+def compare_images(image_path1, image_path2, diff_path, threshold_value=DEFAULT_THRESHOLD, mode=DEFAULT_MODE):
     """
     Compare two images and save a binary diff image that only shows differences.
 
@@ -58,7 +80,7 @@ def compare_images(image_path1, image_path2, diff_path, threshold_value=30, mode
     cv2.imwrite(diff_path, diff_mask)
     print(f"Diff saved to {diff_path}")
 
-def process_folders(folder1, folder2, output_folder, threshold_value=30, mode="strict"):
+def process_folders(folder1, folder2, output_folder, threshold_value=DEFAULT_THRESHOLD, mode=DEFAULT_MODE):
     """
     Iterate over common image files in two folders and generate diff images if differences exist.
 
@@ -92,20 +114,20 @@ def process_folders(folder1, folder2, output_folder, threshold_value=30, mode="s
         diff_path = os.path.join(output_folder, f"diff_{image_name}")
         compare_images(image_path1, image_path2, diff_path, threshold_value, mode)
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Compare two image folders and generate binary diff images. "
                     "The diff image has a white background with differences in black. "
                     "Only images with differences are saved."
     )
-    parser.add_argument("folder1", help="Path to the first image folder")
-    parser.add_argument("folder2", help="Path to the second image folder")
+    parser.add_argument("folder1", type=folder_type, help="Path to the first image folder")
+    parser.add_argument("folder2", type=folder_type, help="Path to the second image folder")
     parser.add_argument("output_folder", help="Folder to save the diff images")
-    parser.add_argument("--threshold", type=int, default=30,
-                        help="Threshold for difference detection in relaxed mode (default: 30). Ignored in strict mode.")
-    parser.add_argument("--mode", choices=["relaxed", "strict"], default="strict",
-                        help="Comparison mode: 'strict' (default, reports every RGB channel difference) or 'relaxed' (filters small differences)")
-    args = parser.parse_args()
+    parser.add_argument("--threshold", type=threshold_type, default=DEFAULT_THRESHOLD,
+                        help="Threshold for difference detection in relaxed mode, from 0 to 254 (default: %(default)s). Ignored in strict mode.")
+    parser.add_argument("--mode", choices=["relaxed", "strict"], default=DEFAULT_MODE,
+                        help="Comparison mode: 'strict' (reports every RGB channel difference) or 'relaxed' (filters small differences) (default: %(default)s)")
+    args = parser.parse_args(argv)
 
     process_folders(args.folder1, args.folder2, args.output_folder, args.threshold, args.mode)
 
