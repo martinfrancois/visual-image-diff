@@ -153,3 +153,36 @@ def test_relaxed_threshold_keeps_grayscale_weighting(pair):
     compare(pair, mode="relaxed", threshold_value=THRESHOLD)
 
     assert not pair.out.exists()
+
+
+def test_relaxed_mode_removes_isolated_noise_pixel(pair):
+    write_image(pair.a)
+    write_image(pair.b, patch=((5, 5, 6, 6), (0, 0, 0)))
+
+    compare(pair, mode="relaxed", threshold_value=THRESHOLD)
+    assert not pair.out.exists()
+
+    compare(pair, mode="strict")
+    assert pair.out.exists()
+
+
+def test_relaxed_mode_does_not_merge_nearby_noise_pixels(pair):
+    write_image(pair.a)
+    img = Image.new("RGB", (32, 32), BACKGROUND)
+    img.putpixel((5, 4), (0, 0, 0))
+    img.putpixel((5, 6), (0, 0, 0))
+    img.save(pair.b)
+
+    compare(pair, mode="relaxed", threshold_value=THRESHOLD)
+
+    assert not pair.out.exists()
+
+
+def test_relaxed_mode_keeps_larger_patch(pair):
+    write_image(pair.a)
+    write_image(pair.b, patch=((4, 4, 8, 8), (0, 0, 0)))
+
+    compare(pair, mode="relaxed", threshold_value=THRESHOLD)
+
+    diff = read_gray(pair.out)
+    assert diff.tobytes().count(0) == 16
