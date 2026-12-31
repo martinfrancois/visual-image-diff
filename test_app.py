@@ -186,6 +186,8 @@ def test_relaxed_mode_keeps_larger_patch(pair):
 
     diff = read_gray(pair.out)
     assert diff.tobytes().count(0) == 16
+
+
 @pytest.mark.parametrize("threshold", ["0", "254"])
 def test_main_accepts_threshold_bounds(tmp_path, threshold):
     ref = tmp_path / "reference"
