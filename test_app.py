@@ -188,21 +188,21 @@ def test_relaxed_mode_keeps_larger_patch(pair):
     assert diff.tobytes().count(0) == 16
 
 
-@pytest.mark.parametrize("threshold", ["0", "254"])
-def test_main_accepts_threshold_bounds(tmp_path, threshold):
+@pytest.mark.parametrize(("threshold", "expected"), [("0", ["diff_changed.png"]), ("254", [])])
+def test_main_accepts_threshold_bounds(tmp_path, threshold, expected):
     ref = tmp_path / "reference"
     new = tmp_path / "new"
     out = tmp_path / "out"
     ref.mkdir()
     new.mkdir()
     write_image(ref / "changed.png", color=(0, 0, 0))
-    write_image(new / "changed.png", color=(255, 255, 255))
+    write_image(new / "changed.png", color=(254, 254, 254))
     write_image(ref / "same.png")
     write_image(new / "same.png")
 
     main([str(ref), str(new), str(out), "--mode", "relaxed", "--threshold", threshold])
 
-    assert os.listdir(out) == ["diff_changed.png"]
+    assert os.listdir(out) == expected
 
 
 @pytest.mark.parametrize("threshold", ["-1", "255", "300", "high"])
