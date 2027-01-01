@@ -101,7 +101,7 @@ def process_folders(folder1, folder2, output_folder, threshold_value=DEFAULT_THR
 
     # Define common image file extensions.
     image_extensions = {'.png', '.jpg', '.jpeg', '.bmp', '.gif', '.tiff'}
-    common_images = [f for f in common_files if os.path.splitext(f)[1].lower() in image_extensions]
+    common_images = sorted(f for f in common_files if os.path.splitext(f)[1].lower() in image_extensions)
 
     if not common_images:
         print("No common image files found between folders.")

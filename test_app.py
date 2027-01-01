@@ -119,6 +119,22 @@ def test_process_folders_only_compares_files_present_in_both(tmp_path):
     assert sorted(os.listdir(out)) == ["diff_changed.png"]
 
 
+def test_process_folders_logs_pairs_in_sorted_filename_order(tmp_path, capsys):
+    ref = tmp_path / "reference"
+    new = tmp_path / "new"
+    out = tmp_path / "out"
+    ref.mkdir()
+    new.mkdir()
+    for name in ["c.png", "a.png", "b.png"]:
+        write_image(ref / name)
+        write_image(new / name, patch=((0, 0, 2, 2), (0, 0, 0)))
+
+    process_folders(str(ref), str(new), str(out))
+
+    saved = [line for line in capsys.readouterr().out.splitlines() if line.startswith("Diff saved to")]
+    assert [Path(line.rsplit(" ", 1)[1]).name for line in saved] == ["diff_a.png", "diff_b.png", "diff_c.png"]
+
+
 def test_readme_example_writes_one_diff_with_332_black_pixels(tmp_path):
     out = tmp_path / "diff"
 
